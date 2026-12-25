@@ -637,89 +637,117 @@ local function applyEspFontsToDraw(draw)
 	if not draw then
 		return
 	end
+	-- Only touch elements that are actually enabled
 	pcall(function()
-		draw.Name.FontFace = getEspFont(Config.Name.Font)
-		draw.Name.TextSize = Config.Name.Size or 12
-		draw.Distance.FontFace = getEspFont(Config.Distance.Font)
-		draw.Distance.TextSize = Config.Distance.Size or 12
-		draw.Weapon.FontFace = getEspFont(Config.Weapon.Font)
-		draw.Weapon.TextSize = Config.Weapon.Size or 12
-		draw.Flags.FontFace = getEspFont(Config.Flags.Font)
-		draw.Flags.TextSize = Config.Flags.Size or 12
-		draw.HealthText.FontFace = getEspFont(Config.Healthbar.Text.Font)
-		draw.HealthText.TextSize = Config.Healthbar.Text.Size or 12
+		if Config.Name.Enabled then
+			draw.Name.FontFace = getEspFont(Config.Name.Font)
+			draw.Name.TextSize = Config.Name.Size or 12
+		end
+		if Config.Distance.Enabled then
+			draw.Distance.FontFace = getEspFont(Config.Distance.Font)
+			draw.Distance.TextSize = Config.Distance.Size or 12
+		end
+		if Config.Weapon.Enabled then
+			draw.Weapon.FontFace = getEspFont(Config.Weapon.Font)
+			draw.Weapon.TextSize = Config.Weapon.Size or 12
+		end
+		if Config.Flags.Enabled then
+			draw.Flags.FontFace = getEspFont(Config.Flags.Font)
+			draw.Flags.TextSize = Config.Flags.Size or 12
+		end
+		if Config.Healthbar.Text.Enabled then
+			draw.HealthText.FontFace = getEspFont(Config.Healthbar.Text.Font)
+			draw.HealthText.TextSize = Config.Healthbar.Text.Size or 12
+		end
 	end)
 end
 
 local function applyStyle(draw, player)
-	local highFill = colorEntry(Config.BoxFill.High)
-	local lowFill = colorEntry(Config.BoxFill.Low)
-	draw.BoxFillGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, highFill.Color),
-		ColorSequenceKeypoint.new(1, lowFill.Color),
-	})
-	draw.BoxFillGradient.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1 - (highFill.Transparency or 0)),
-		NumberSequenceKeypoint.new(1, 1 - (lowFill.Transparency or 0)),
-	})
-	draw.BoxFillGradient.Rotation = Config.BoxFill.Rotation or 90
+	-- Each section is only rebuilt while its feature is actually enabled
+	if Config.BoxFill.Enabled then
+		local highFill = colorEntry(Config.BoxFill.High)
+		local lowFill = colorEntry(Config.BoxFill.Low)
+		draw.BoxFillGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, highFill.Color),
+			ColorSequenceKeypoint.new(1, lowFill.Color),
+		})
+		draw.BoxFillGradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1 - (highFill.Transparency or 0)),
+			NumberSequenceKeypoint.new(1, 1 - (lowFill.Transparency or 0)),
+		})
+		draw.BoxFillGradient.Rotation = Config.BoxFill.Rotation or 90
+	end
 
-	if Config.Box.TeamColor then
-		local teamCol = Color3.fromRGB(100, 180, 255)
-		if player and player.Team and player.TeamColor then
-			teamCol = player.TeamColor.Color
+	if Config.Box.Enabled then
+		if Config.Box.TeamColor then
+			local teamCol = Color3.fromRGB(100, 180, 255)
+			if player and player.Team and player.TeamColor then
+				teamCol = player.TeamColor.Color
+			end
+			draw.BoxGradient.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, teamCol),
+				ColorSequenceKeypoint.new(1, teamCol),
+			})
+			draw.BoxAccent.Color = teamCol
+		else
+			local highBox = colorEntry(Config.Box.High)
+			local lowBox = colorEntry(Config.Box.Low)
+			draw.BoxGradient.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, highBox.Color),
+				ColorSequenceKeypoint.new(1, lowBox.Color),
+			})
+			draw.BoxAccent.Color = highBox.Color
 		end
-		draw.BoxGradient.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, teamCol),
-			ColorSequenceKeypoint.new(1, teamCol),
-		})
-		draw.BoxAccent.Color = teamCol
-	else
-		local highBox = colorEntry(Config.Box.High)
-		local lowBox = colorEntry(Config.Box.Low)
-		draw.BoxGradient.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, highBox.Color),
-			ColorSequenceKeypoint.new(1, lowBox.Color),
-		})
-		draw.BoxAccent.Color = highBox.Color
 	end
 
-	local highGlow = colorEntry(Config.BoxGlow.High)
-	local lowGlow = colorEntry(Config.BoxGlow.Low)
-	if Config.BoxGlow.Gradient then
-		draw.GlowGradient.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, highGlow.Color),
-			ColorSequenceKeypoint.new(1, lowGlow.Color),
-		})
-		draw.GlowGradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1 - (highGlow.Transparency or 0)),
-			NumberSequenceKeypoint.new(1, 1 - (lowGlow.Transparency or 0)),
-		})
-	else
-		local c, t = highGlow.Color, 1 - (highGlow.Transparency or 0)
-		draw.GlowGradient.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, c),
-			ColorSequenceKeypoint.new(1, c),
-		})
-		draw.GlowGradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, t),
-			NumberSequenceKeypoint.new(1, t),
+	if Config.BoxGlow.Enabled then
+		local highGlow = colorEntry(Config.BoxGlow.High)
+		local lowGlow = colorEntry(Config.BoxGlow.Low)
+		if Config.BoxGlow.Gradient then
+			draw.GlowGradient.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, highGlow.Color),
+				ColorSequenceKeypoint.new(1, lowGlow.Color),
+			})
+			draw.GlowGradient.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1 - (highGlow.Transparency or 0)),
+				NumberSequenceKeypoint.new(1, 1 - (lowGlow.Transparency or 0)),
+			})
+		else
+			local c, t = highGlow.Color, 1 - (highGlow.Transparency or 0)
+			draw.GlowGradient.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, c),
+				ColorSequenceKeypoint.new(1, c),
+			})
+			draw.GlowGradient.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, t),
+				NumberSequenceKeypoint.new(1, t),
+			})
+		end
+	end
+
+	if Config.Healthbar.Enabled then
+		local highH = Config.Healthbar.High or Color3.fromRGB(0, 255, 0)
+		local midH = Config.Healthbar.Mid or Color3.fromRGB(255, 165, 0)
+		local lowH = Config.Healthbar.Low or Color3.fromRGB(255, 0, 0)
+		draw.HealthbarGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, highH),
+			ColorSequenceKeypoint.new(0.5, midH),
+			ColorSequenceKeypoint.new(1, lowH),
 		})
 	end
 
-	local highH = Config.Healthbar.High or Color3.fromRGB(0, 255, 0)
-	local midH = Config.Healthbar.Mid or Color3.fromRGB(255, 165, 0)
-	local lowH = Config.Healthbar.Low or Color3.fromRGB(255, 0, 0)
-	draw.HealthbarGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, highH),
-		ColorSequenceKeypoint.new(0.5, midH),
-		ColorSequenceKeypoint.new(1, lowH),
-	})
-
-	draw.Name.TextColor3 = Config.Name.Color or Color3.fromRGB(255, 255, 255)
-	draw.Distance.TextColor3 = Config.Distance.Color or Color3.fromRGB(255, 255, 255)
-	draw.Weapon.TextColor3 = Config.Weapon.Color or Color3.fromRGB(255, 255, 255)
-	draw.Flags.TextColor3 = Config.Flags.Color or Color3.fromRGB(255, 255, 255)
+	if Config.Name.Enabled then
+		draw.Name.TextColor3 = Config.Name.Color or Color3.fromRGB(255, 255, 255)
+	end
+	if Config.Distance.Enabled then
+		draw.Distance.TextColor3 = Config.Distance.Color or Color3.fromRGB(255, 255, 255)
+	end
+	if Config.Weapon.Enabled then
+		draw.Weapon.TextColor3 = Config.Weapon.Color or Color3.fromRGB(255, 255, 255)
+	end
+	if Config.Flags.Enabled then
+		draw.Flags.TextColor3 = Config.Flags.Color or Color3.fromRGB(255, 255, 255)
+	end
 end
 
 local function applyNPCStyle(draw)
@@ -729,21 +757,25 @@ local function applyNPCStyle(draw)
 	local boxCol = Config.NPC.BoxColor or Color3.fromRGB(255, 170, 0)
 	local glowCol = colorEntry(Config.NPC.GlowColor, Color3.fromRGB(255, 170, 0))
 
-	draw.BoxGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, boxCol),
-		ColorSequenceKeypoint.new(1, boxCol),
-	})
-	draw.BoxAccent.Color = boxCol
+	if Config.Box.Enabled then
+		draw.BoxGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, boxCol),
+			ColorSequenceKeypoint.new(1, boxCol),
+		})
+		draw.BoxAccent.Color = boxCol
+	end
 
-	local t = 1 - (glowCol.Transparency or 0)
-	draw.GlowGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, glowCol.Color),
-		ColorSequenceKeypoint.new(1, glowCol.Color),
-	})
-	draw.GlowGradient.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, t),
-		NumberSequenceKeypoint.new(1, t),
-	})
+	if Config.BoxGlow.Enabled then
+		local t = 1 - (glowCol.Transparency or 0)
+		draw.GlowGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, glowCol.Color),
+			ColorSequenceKeypoint.new(1, glowCol.Color),
+		})
+		draw.GlowGradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, t),
+			NumberSequenceKeypoint.new(1, t),
+		})
+	end
 end
 
 local function applyVisibility(draw)
@@ -1226,6 +1258,30 @@ local function updatePlayer(player, data, doStyle, doText)
 		end
 		return
 	end
+
+	-- Skip ALL box math when no box-based feature is enabled
+	-- (e.g. highlight-only mode needs no screen projection at all)
+	local boxNeeded = Config.Box.Enabled
+		or Config.BoxFill.Enabled
+		or Config.BoxGlow.Enabled
+		or Config.Healthbar.Enabled
+		or Config.Healthbar.Text.Enabled
+		or Config.Name.Enabled
+		or Config.Distance.Enabled
+		or Config.Weapon.Enabled
+		or Config.Flags.Enabled
+	if not boxNeeded then
+		draw.Main.Visible = false
+		if doStyle or data.StyleStale then
+			if Config.Highlight.Enabled then
+				updateHighlight(player, data, character)
+			elseif data.Highlight then
+				data.Highlight.Enabled = false
+			end
+			data.StyleStale = false
+		end
+		return
+	end
 	local size, pos, distance = boxSolve(hrp)
 	if not size then
 		draw.Main.Visible = false
@@ -1245,44 +1301,59 @@ local function updatePlayer(player, data, doStyle, doText)
 	draw.Main.Position = UDim2.fromOffset(pos.X + size.X * 0.5, pos.Y)
 	draw.Main.Size = UDim2.fromOffset(size.X, size.Y)
 	if doText or data.TextStale then
-		draw.Name.Text = player.Name
-		draw.Distance.Text = tostring(distance) .. "m"
-		draw.Weapon.Text = getWeapon(character)
-		if Config.Debug.ExampleFlags then
-			draw.Flags.Text = getExampleFlagText()
-		else
-			draw.Flags.Text = getFlags(player, character)
+		-- Only compute/update what is actually enabled
+		if Config.Name.Enabled then
+			draw.Name.Text = player.Name
+		end
+		if Config.Distance.Enabled then
+			draw.Distance.Text = tostring(distance) .. "m"
+		end
+		if Config.Weapon.Enabled then
+			draw.Weapon.Text = getWeapon(character)
+		end
+		if Config.Flags.Enabled then
+			if Config.Debug.ExampleFlags then
+				draw.Flags.Text = getExampleFlagText()
+			else
+				draw.Flags.Text = getFlags(player, character)
+			end
 		end
 
-		-- Debug override: fake health % on your own box (Config.Debug.HealthOverride)
-		local ratio
-		local shownHealth
-		local healthOverride = tonumber(Config.Debug.HealthOverride) or -1
-		if player == plr and healthOverride >= 0 then
-			ratio = math.clamp(healthOverride / 100, 0, 1)
-			shownHealth = healthOverride
-		else
-			local maxHealth = math.max(humanoid.MaxHealth, 1)
-			ratio = math.clamp(humanoid.Health / maxHealth, 0, 1)
-			shownHealth = humanoid.Health
+		if Config.Healthbar.Enabled or Config.Healthbar.Text.Enabled then
+			-- Debug override: fake health % on your own box (Config.Debug.HealthOverride)
+			local ratio
+			local shownHealth
+			local healthOverride = tonumber(Config.Debug.HealthOverride) or -1
+			if player == plr and healthOverride >= 0 then
+				ratio = math.clamp(healthOverride / 100, 0, 1)
+				shownHealth = healthOverride
+			else
+				local maxHealth = math.max(humanoid.MaxHealth, 1)
+				ratio = math.clamp(humanoid.Health / maxHealth, 0, 1)
+				shownHealth = humanoid.Health
+			end
+			if Config.Healthbar.Enabled then
+				local barRatio = math.max(ratio, 0.01)
+				draw.HealthbarFade.Size = UDim2.new(1, -2, 1 - barRatio, 0)
+			end
+			if Config.Healthbar.Text.Enabled then
+				local textBoundsY = draw.HealthText.TextBounds.Y
+				if textBoundsY < 1 then
+					textBoundsY = draw.HealthText.TextSize
+				end
+				-- Health text containment: its bottom rides the top of the colored fill
+				-- (+2 px down nudge from the Position), clamped inside the bar.
+				-- Endpoint tuning: 3 px higher at 100% health, 3 px lower at 0-1% health.
+				local barH = math.max(draw.Healthbar.AbsoluteSize.Y, textBoundsY + 2)
+				local textY = math.clamp((1 - ratio) * barH, textBoundsY - 3, barH + 1)
+				draw.HealthText.Size = UDim2.new(0, 0, 0, textY)
+				draw.HealthText.Text = tostring(math.floor(shownHealth + 0.5))
+				local highH = Config.Healthbar.High or Color3.fromRGB(0, 255, 0)
+				local midH = Config.Healthbar.Mid or Color3.fromRGB(255, 165, 0)
+				local lowH = Config.Healthbar.Low or Color3.fromRGB(255, 0, 0)
+				draw.HealthText.TextColor3 = lowH:Lerp(midH, ratio):Lerp(highH, ratio)
+			end
 		end
-		local barRatio = math.max(ratio, 0.01)
-		draw.HealthbarFade.Size = UDim2.new(1, -2, 1 - barRatio, 0)
-		local textBoundsY = draw.HealthText.TextBounds.Y
-		if textBoundsY < 1 then
-			textBoundsY = draw.HealthText.TextSize
-		end
-		-- Health text containment: its bottom rides the top of the colored fill
-		-- (+2 px down nudge from the Position), clamped inside the bar.
-		-- Endpoint tuning: 3 px higher at 100% health, 3 px lower at 0-1% health.
-		local barH = math.max(draw.Healthbar.AbsoluteSize.Y, textBoundsY + 2)
-		local textY = math.clamp((1 - ratio) * barH, textBoundsY - 3, barH + 1)
-		draw.HealthText.Size = UDim2.new(0, 0, 0, textY)
-		draw.HealthText.Text = tostring(math.floor(shownHealth + 0.5))
-		local highH = Config.Healthbar.High or Color3.fromRGB(0, 255, 0)
-		local midH = Config.Healthbar.Mid or Color3.fromRGB(255, 165, 0)
-		local lowH = Config.Healthbar.Low or Color3.fromRGB(255, 0, 0)
-		draw.HealthText.TextColor3 = lowH:Lerp(midH, ratio):Lerp(highH, ratio)
 		data.TextStale = false
 	end
 end
@@ -1430,6 +1501,34 @@ local function updateNPC(model, data, doStyle, doText)
 		end
 		return
 	end
+
+	-- Skip ALL box math when no box-based feature is enabled
+	local boxNeeded = Config.Box.Enabled
+		or Config.BoxFill.Enabled
+		or Config.BoxGlow.Enabled
+		or Config.Healthbar.Enabled
+		or Config.Healthbar.Text.Enabled
+		or Config.Name.Enabled
+		or Config.Distance.Enabled
+		or Config.Weapon.Enabled
+		or Config.Flags.Enabled
+	if not boxNeeded then
+		draw.Main.Visible = false
+		if doStyle or data.StyleStale then
+			if Config.Highlight.Enabled then
+				updateHighlight(nil, data, model)
+				if data.Highlight then
+					local boxCol = Config.NPC.BoxColor or Color3.fromRGB(255, 170, 0)
+					data.Highlight.FillColor = boxCol
+					data.Highlight.OutlineColor = boxCol
+				end
+			elseif data.Highlight then
+				data.Highlight.Enabled = false
+			end
+			data.StyleStale = false
+		end
+		return
+	end
 	local size, pos, distance = boxSolve(hrp)
 	if not size then
 		draw.Main.Visible = false
@@ -1455,34 +1554,48 @@ local function updateNPC(model, data, doStyle, doText)
 	draw.Main.Position = UDim2.fromOffset(pos.X + size.X * 0.5, pos.Y)
 	draw.Main.Size = UDim2.fromOffset(size.X, size.Y)
 	if doText or data.TextStale then
-		draw.Name.Text = model.Name
-		draw.Distance.Text = tostring(distance) .. "m"
-		draw.Weapon.Text = getWeapon(model)
-		if Config.Debug.ExampleFlags then
-			draw.Flags.Text = getExampleFlagText()
-		else
-			draw.Flags.Text = "NPC"
+		if Config.Name.Enabled then
+			draw.Name.Text = model.Name
+		end
+		if Config.Distance.Enabled then
+			draw.Distance.Text = tostring(distance) .. "m"
+		end
+		if Config.Weapon.Enabled then
+			draw.Weapon.Text = getWeapon(model)
+		end
+		if Config.Flags.Enabled then
+			if Config.Debug.ExampleFlags then
+				draw.Flags.Text = getExampleFlagText()
+			else
+				draw.Flags.Text = "NPC"
+			end
 		end
 
-		local maxHealth = math.max(humanoid.MaxHealth, 1)
-		local ratio = math.clamp(humanoid.Health / maxHealth, 0, 1)
-		local barRatio = math.max(ratio, 0.01)
-		draw.HealthbarFade.Size = UDim2.new(1, -2, 1 - barRatio, 0)
-		local textBoundsY = draw.HealthText.TextBounds.Y
-		if textBoundsY < 1 then
-			textBoundsY = draw.HealthText.TextSize
+		if Config.Healthbar.Enabled or Config.Healthbar.Text.Enabled then
+			local maxHealth = math.max(humanoid.MaxHealth, 1)
+			local ratio = math.clamp(humanoid.Health / maxHealth, 0, 1)
+			if Config.Healthbar.Enabled then
+				local barRatio = math.max(ratio, 0.01)
+				draw.HealthbarFade.Size = UDim2.new(1, -2, 1 - barRatio, 0)
+			end
+			if Config.Healthbar.Text.Enabled then
+				local textBoundsY = draw.HealthText.TextBounds.Y
+				if textBoundsY < 1 then
+					textBoundsY = draw.HealthText.TextSize
+				end
+				-- Health text containment: its bottom rides the top of the colored fill
+				-- (+2 px down nudge from the Position), clamped inside the bar.
+				-- Endpoint tuning: 3 px higher at 100% health, 3 px lower at 0-1% health.
+				local barH = math.max(draw.Healthbar.AbsoluteSize.Y, textBoundsY + 2)
+				local textY = math.clamp((1 - ratio) * barH, textBoundsY - 3, barH + 1)
+				draw.HealthText.Size = UDim2.new(0, 0, 0, textY)
+				draw.HealthText.Text = tostring(math.floor(humanoid.Health + 0.5))
+				local highH = Config.Healthbar.High or Color3.fromRGB(0, 255, 0)
+				local midH = Config.Healthbar.Mid or Color3.fromRGB(255, 165, 0)
+				local lowH = Config.Healthbar.Low or Color3.fromRGB(255, 0, 0)
+				draw.HealthText.TextColor3 = lowH:Lerp(midH, ratio):Lerp(highH, ratio)
+			end
 		end
-		-- Health text containment: its bottom rides the top of the colored fill
-		-- (+2 px down nudge from the Position), clamped inside the bar.
-		-- Endpoint tuning: 3 px higher at 100% health, 3 px lower at 0-1% health.
-		local barH = math.max(draw.Healthbar.AbsoluteSize.Y, textBoundsY + 2)
-		local textY = math.clamp((1 - ratio) * barH, textBoundsY - 3, barH + 1)
-		draw.HealthText.Size = UDim2.new(0, 0, 0, textY)
-		draw.HealthText.Text = tostring(math.floor(humanoid.Health + 0.5))
-		local highH = Config.Healthbar.High or Color3.fromRGB(0, 255, 0)
-		local midH = Config.Healthbar.Mid or Color3.fromRGB(255, 165, 0)
-		local lowH = Config.Healthbar.Low or Color3.fromRGB(255, 0, 0)
-		draw.HealthText.TextColor3 = lowH:Lerp(midH, ratio):Lerp(highH, ratio)
 		data.TextStale = false
 	end
 end
@@ -1548,6 +1661,7 @@ track(Players.PlayerRemoving:Connect(removeESP))
 --====================================================================
 local lastRender, lastStyleTick, lastTextTick = 0, 0, 0
 local espHidden = false -- everything already hidden after a disable?
+local npcsHidden = false -- npc boxes already hidden after ShowNPCs off?
 
 -- seconds between updates for a per-second rate (0 or less = every frame)
 local function rateGap(rate)
@@ -1620,6 +1734,7 @@ local conn = RunService.RenderStepped:Connect(function()
 	end
 
 	if Config.ShowNPCs then
+		npcsHidden = false
 		-- periodic NPC rescan (Config.Performance.NpcScanInterval)
 		local scanGap = math.max(tonumber(Config.Performance.NpcScanInterval) or 1, 0.05)
 		if now - lastNpcScan >= scanGap then
@@ -1630,10 +1745,14 @@ local conn = RunService.RenderStepped:Connect(function()
 			updateNPC(model, data, doStyle, doText)
 		end
 	else
-		for _, data in pairs(npcESP) do
-			data.Draw.Main.Visible = false
-			if data.Highlight then
-				data.Highlight.Enabled = false
+		-- hide once, then idle (no per-frame work while NPCs are off)
+		if not npcsHidden then
+			npcsHidden = true
+			for _, data in pairs(npcESP) do
+				data.Draw.Main.Visible = false
+				if data.Highlight then
+					data.Highlight.Enabled = false
+				end
 			end
 		end
 	end
